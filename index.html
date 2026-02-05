@@ -27,14 +27,16 @@ body {
   min-height: 100dvh;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
+  overflow-y: auto;
   padding:
     calc(env(safe-area-inset-top, 0px) + 16px)
     16px
     calc(env(safe-area-inset-bottom, 0px) + 16px);
 }
 
-.calculator {
+.calculator{
+  margin-top: 16px;
   background: #fff;
   border-radius: 20px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.2);
