@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Impedance Reference Calculator</title>
+
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Barlow', sans-serif;
+  background: linear-gradient(180deg, #f7f7f7, #eaeaea);
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 16px)
+    16px
+    calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+.calculator {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  padding: 22px 20px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+h1 {
+  color: #333;
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 16px;
+}
+
+.display {
+  background: #111;
+  color: #00ff9c;
+  border-radius: 12px;
+  padding: 18px;
+  font-size: 32px;
+  letter-spacing: 1px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+.display small {
+  display: block;
+  color: #bbb;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.toggle-mode {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.mode-btn, .voltage-btn, .calc-btn {
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mode-btn {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  background: #eee;
+  padding: 10px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.mode-btn.active {
+  background: #FF8200;
+  color: white;
+  box-shadow: 0 0 8px #FF8200aa;
+}
+
+.voltage-select {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.voltage-btn {
+  flex: 1;
+  background: #f1f1f1;
+  border: none;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.voltage-btn.active {
+  background: #FF8200;
+  color: white;
+  box-shadow: 0 0 8px #FF8200aa;
+}
+
+.input-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+input[type="number"] {
+  width: 100%;
+  padding: 12px;
+  font-size: 18px;
+  text-align: center;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  outline: none;
+  transition: 0.2s;
+  background: #fff;
+  -webkit-appearance: none;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"]:focus {
+  border-color: #FF8200;
+  box-shadow: 0 0 6px #FF8200aa;
+}
+
+.calc-btn {
+  width: 100%;
+  background: #FF8200;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 12px;
+  transition: 0.25s;
+  box-shadow: 0 4px 0 #cc6a00;
+}
+.calc-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #cc6a00;
+}
+
+.sense {
+  margin-top: 16px;
+  background: #e7fff2;
+  border-left: 5px solid #00cc66;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: 500;
+  color: #333;
+  text-align: left;
+}
+
+.notes {
+  margin-top: 16px;
+  font-size: 12px;
+  color: #777;
+  text-align: left;
+}
+
+@media (max-width: 360px) {
+  .display { font-size: 28px; padding: 16px; }
+  .calc-btn { font-size: 18px; }
+}
+
+/* --- Speakers / per-speaker tap helper --- */
+.speaker-block{
+  margin-top: 12px;
+  width: 100%;
+  text-align: left;
+  background: #f6f6f6;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+.speaker-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.speaker-row label{
+  font-weight:700;
+  color:#111;
+  min-width:82px;
+}
+#speakerCount{
+  flex:1;
+  margin:0;
+  padding: 10px 12px;
+  font-size: 16px;
+  text-align: center;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  outline: none;
+  box-sizing: border-box;
+}
+#speakerCount:focus{
+  border-color:#FF8200;
+  box-shadow: 0 0 0 3px rgba(255,130,0,0.18);
+}
+.speaker-out{
+  margin-top:10px;
+  font-size: 14px;
+  color:#222;
+  font-weight:700;
+  line-height: 1.25;
+}
+.speaker-out small{
+  display:block;
+  font-weight:600;
+  color:#666;
+  margin-top:4px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <h1>Impedance Reference Calculator</h1>
+  <div class="subtitle">For 25V / 70V / 100V Constant Voltage Lines</div>
+
+  <div class="display" id="display">
+    ≈ 0.0 Ω
+    <small>Expected meter reading</small>
+  </div>
+
+  <div class="toggle-mode">
+    <button id="modeWatts" class="mode-btn active">Watts ➜ Ohms</button>
+    <button id="modeOhms" class="mode-btn">Ohms ➜ Watts</button>
+  </div>
+
+  <div class="voltage-select">
+    <button class="voltage-btn" data-v="25">25 V</button>
+    <button class="voltage-btn active" data-v="70">70 V</button>
+    <button class="voltage-btn" data-v="100">100 V</button>
+  </div>
+
+  <div class="input-wrap">
+    <input type="number" id="inputValue" placeholder="Enter total connected load (W)" value="1" min="0.1" step="0.1">
+    <button class="calc-btn" id="calcButton">CALCULATE</button>
+
+    <div class="speaker-block" id="speakerBlock">
+      <div class="speaker-row">
+        <label for="speakerCount">Speakers</label>
+        <input type="number" id="speakerCount" inputmode="numeric" placeholder="Qty" value="1" min="1" step="1">
+      </div>
+      <div class="speaker-out" id="speakerOut">
+        Per-speaker tap: —<small>Nearest common tap: — (guidance)</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sense" id="sense">Expected Reading: waiting for input...</div>
+
+  <div class="notes">
+    <p>• Quick reference for impedance meter readings (e.g., TOA ZM-104A)</p>
+    <p>• Assume no voltage present during measurement</p>
+    <p>• Minor variance normal due to line losses & tap tolerances</p>
+  </div>
+</div>
+
+<script>
+let selectedVoltage = 70;
+let mode = 'watts';
+
+// --- Per-speaker tap helper (guidance only) ---
+let lastTotalWatts = NaN; // last calculated/entered TOTAL watts (system total)
+
+function nearestTap(w){
+  // Common transformer taps (varies by model; guidance only)
+  const taps = [0.25,0.5,1,2,4,6,8,10,15,20,25,30,50,60,100];
+  let best = taps[0], bestDiff = Math.abs(w - taps[0]);
+  for (const t of taps){
+    const d = Math.abs(w - t);
+    if (d < bestDiff){ best = t; bestDiff = d; }
+  }
+  return best;
+}
+
+function updatePerSpeakerUI(){
+  const out = document.getElementById('speakerOut');
+  const countEl = document.getElementById('speakerCount');
+  if (!out || !countEl){
+    return;
+  }
+  const count = parseInt(countEl.value, 10);
+  if (!Number.isFinite(lastTotalWatts) || !count || count <= 0){
+    out.innerHTML = `Per-speaker tap: —<small>Nearest common tap: — (guidance)</small>`;
+    return;
+  }
+  const per = lastTotalWatts / count;
+  const sug = nearestTap(per);
+  out.innerHTML = `Per-speaker tap: ≈ ${formatValue(per, 'watts')}<small>Nearest common tap: ${formatValue(sug, 'watts')} (guidance)</small>`;
+}
+
+
+
+function updateActiveButtons(group, activeButton) {
+  group.forEach(btn => btn.classList.remove('active'));
+  activeButton.classList.add('active');
+}
+
+function formatValue(value, type) {
+  if (!Number.isFinite(value)) return "—";
+  const unit = type === 'ohms' ? "Ω" : "W";
+  if (value >= 1e6) return (value / 1e6).toFixed(2) + " M" + unit;
+  if (value >= 1e3) return (value / 1e3).toFixed(2) + " k" + unit;
+  if (value < 1 && value > 0) return value.toFixed(3) + " " + unit;
+  return value.toFixed(2) + " " + unit;
+}
+
+function calculate() {
+  const val = parseFloat(document.getElementById('inputValue').value);
+  const display = document.getElementById('display');
+  const sense = document.getElementById('sense');
+  if (!val || val <= 0) {
+    display.innerHTML = "≈ 0.0 Ω<small>Invalid input</small>";
+    sense.innerText = "Expected Reading: enter a valid positive number.";
+    return;
+  }
+  if (mode === 'watts') {
+    const ohms = (selectedVoltage ** 2) / val;
+    lastTotalWatts = val;
+    updatePerSpeakerUI();
+    display.innerHTML = `≈ ${formatValue(ohms, 'ohms')}<small>Formula: Z = V² / P</small>`;
+    sense.innerText = `Expected Reading: at ${selectedVoltage} V and ${val} W → Z ≈ ${formatValue(ohms, 'ohms')}`;
+  } else {
+    const watts = (selectedVoltage ** 2) / val;
+    lastTotalWatts = watts;
+    updatePerSpeakerUI();
+    display.innerHTML = `≈ ${formatValue(watts, 'watts')}<small>Formula: P = V² / Z</small>`;
+    sense.innerText = `Expected Reading: at ${selectedVoltage} V and ${val} Ω → Load ≈ ${formatValue(watts, 'watts')}`;
+  }
+}
+
+// helper to attach fast-tap handlers
+function tap(el, handler) {
+  el.addEventListener('pointerdown', handler);
+  el.addEventListener('touchstart', handler);
+  el.addEventListener('click', handler);
+}
+
+// Voltage selection
+const voltageBtns = document.querySelectorAll('.voltage-btn');
+voltageBtns.forEach(btn => {
+  tap(btn, () => {
+    selectedVoltage = parseFloat(btn.dataset.v);
+    updateActiveButtons(voltageBtns, btn);
+    calculate();
+  });
+});
+
+// Mode toggle
+const modeWatts = document.getElementById('modeWatts');
+const modeOhms = document.getElementById('modeOhms');
+
+tap(modeWatts, () => {
+  mode = 'watts';
+  updateActiveButtons([modeWatts, modeOhms], modeWatts);
+  document.getElementById('inputValue').placeholder = "Enter total connected load (W)";
+  calculate();
+});
+
+tap(modeOhms, () => {
+  mode = 'ohms';
+  updateActiveButtons([modeWatts, modeOhms], modeOhms);
+  document.getElementById('inputValue').placeholder = "Enter measured impedance (Ω)";
+  calculate();
+});
+
+tap(document.getElementById('calcButton'), calculate);
+
+// Keep per-speaker tap updated when user changes speaker count
+document.getElementById('speakerCount')?.addEventListener('input', updatePerSpeakerUI);
+
+
+calculate();
+</script>
+</body>
+</html>
